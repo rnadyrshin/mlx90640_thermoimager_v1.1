@@ -504,7 +504,7 @@ int menu_run()
 			LcdBrightnessOld = LcdBrightness;
 		}
 
-		vTaskDelay(50 / portTICK_RATE_MS);
+		vTaskDelay(50 / portTICK_PERIOD_MS);
 	}
 
 	return 0;

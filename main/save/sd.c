@@ -13,7 +13,11 @@ static sdmmc_card_t* card = 0;
 
 int sd_CardInit()
 {
-	esp_vfs_fat_sdmmc_unmount();
+	if (card)
+	{
+		esp_vfs_fat_sdcard_unmount("/sdcard", card);
+		card = 0;
+	}
 
 #ifndef USE_SPI_MODE
     sdmmc_host_t host = SDMMC_HOST_DEFAULT();
@@ -40,12 +44,26 @@ int sd_CardInit()
 	host.slot = VSPI_HOST; // HSPI_HOST
     host.max_freq_khz = 26000;
 
-    sdspi_slot_config_t slot_config = SDSPI_SLOT_CONFIG_DEFAULT();
-    slot_config.gpio_miso = 2;
-    slot_config.gpio_mosi = 15;
-    slot_config.gpio_sck  = 14;
-    slot_config.gpio_cs   = 13;
-    slot_config.dma_channel = 2;
+    static bool bus_ready = false;
+    if (!bus_ready)
+    {
+        spi_bus_config_t bus_config =
+        {
+            .miso_io_num = 2,
+            .mosi_io_num = 15,
+            .sclk_io_num = 14,
+            .quadwp_io_num = -1,
+            .quadhd_io_num = -1,
+        };
+        esp_err_t bus_err = spi_bus_initialize(host.slot, &bus_config, SPI_DMA_CH2);
+        if (bus_err != ESP_OK)
+            return bus_err;
+        bus_ready = true;
+    }
+
+    sdspi_device_config_t slot_config = SDSPI_DEVICE_CONFIG_DEFAULT();
+    slot_config.gpio_cs = 13;
+    slot_config.host_id = host.slot;
 #endif
 
     // Options for mounting the filesystem.
@@ -61,7 +79,11 @@ int sd_CardInit()
     // Use settings defined above to initialize SD card and mount FAT filesystem.
     // Note: esp_vfs_fat_sdmmc_mount is an all-in-one convenience function.
     // Please check its source code and implement error recovery when developing production applications.
+#ifndef USE_SPI_MODE
     esp_err_t ret = esp_vfs_fat_sdmmc_mount("/sdcard", &host, &slot_config, &mount_config, &card);
+#else
+    esp_err_t ret = esp_vfs_fat_sdspi_mount("/sdcard", &host, &slot_config, &mount_config, &card);
+#endif
     if (ret != ESP_OK)
     {
     	card = 0;

@@ -2,7 +2,8 @@
 #include <string.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
-#include <esp32/spiram.h>
+#include <esp_chip_info.h>
+#include <esp_heap_caps.h>
 #include "mlx90640/mlx90640_api.h"
 #include "console/console.h"
 #include "display/dispcolor.h"
@@ -24,7 +25,7 @@ void app_main()
     // Вывод общей информации о CPU
     esp_chip_info_t chip_info;
     esp_chip_info(&chip_info);
-    console_printf(MsgInfo, "ESP32 rev. %d (%d CPU cores, WiFi%s%s), ", chip_info.revision, chip_info.cores, (chip_info.features & CHIP_FEATURE_BT) ? "/BT" : "", (chip_info.features & CHIP_FEATURE_BLE) ? "/BLE" : "");
+    console_printf(MsgInfo, "ESP32 rev. %d (%d CPU cores, WiFi%s%s), ", chip_info.revision / 100, chip_info.cores, (chip_info.features & CHIP_FEATURE_BT) ? "/BT" : "", (chip_info.features & CHIP_FEATURE_BLE) ? "/BLE" : "");
     console_pause(300);
 
     // Инициализация АЦП
@@ -84,11 +85,11 @@ void app_main()
 
     xTaskCreatePinnedToCore(ui_task, "UI", 6000, NULL, 5, NULL, 0);
     xTaskCreatePinnedToCore(mlx_task, "MLX", 8000, NULL, 5, NULL, 1);
-    xTaskCreatePinnedToCore(buttons_task, "BUTTONS", 1024, NULL, 6, NULL, 1);
+    xTaskCreatePinnedToCore(buttons_task, "BUTTONS", 2048, NULL, 6, NULL, 1);
 
     while (1)
     {
-    	vTaskDelay(10000 / portTICK_RATE_MS);
+    	vTaskDelay(10000 / portTICK_PERIOD_MS);
     }
 }
 //==============================================================================

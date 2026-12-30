@@ -5,7 +5,7 @@
 #include <freertos/task.h>
 //#include <esp_spi_flash.h>
 //#include <esp_spiram.h>
-#include <esp32/spiram.h>
+#include <esp_heap_caps.h>
 #include "../console/console.h"
 #include "../display/dispcolor.h"
 #include "../messagebox.h"

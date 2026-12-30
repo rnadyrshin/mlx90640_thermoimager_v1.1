@@ -284,7 +284,7 @@ void ili9341_SetBL(uint8_t value)
 
 static void BrightnessOutInit(void)
 {
-	ledc_timer_config_t ledc_timer;
+	ledc_timer_config_t ledc_timer = {0};
 
     // Prepare and set configuration of timer1 for low speed channels
     ledc_timer.speed_mode = LEDC_LS_MODE;
@@ -337,9 +337,9 @@ static void lcd_init()
 
     //Reset the display
     gpio_set_level(PIN_RST, 0);
-    vTaskDelay(100 / portTICK_RATE_MS);
+    vTaskDelay(100 / portTICK_PERIOD_MS);
     gpio_set_level(PIN_RST, 1);
-    vTaskDelay(100 / portTICK_RATE_MS);
+    vTaskDelay(100 / portTICK_PERIOD_MS);
 
     //printf("LCD ILI9341 initialization.\n");
     lcd_init_cmds = ili_init_cmds;
@@ -351,7 +351,7 @@ static void lcd_init()
         lcd_data(lcd_init_cmds[cmd].data, lcd_init_cmds[cmd].databytes & 0x1F);
 
         if (lcd_init_cmds[cmd].databytes & 0x80)
-            vTaskDelay(100 / portTICK_RATE_MS);
+            vTaskDelay(100 / portTICK_PERIOD_MS);
 
         cmd++;
     }

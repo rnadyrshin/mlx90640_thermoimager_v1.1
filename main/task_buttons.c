@@ -42,15 +42,15 @@ void buttons_task(void* arg)
 		return;
     }
 /*
-	vTaskDelay(2000 / portTICK_RATE_MS);
+	vTaskDelay(2000 / portTICK_PERIOD_MS);
     while (1)
     {
     	uint8_t event0 = ShortPress_Up;
 		xQueueSend(xButtonsEventQueue, (void *) &event0, (TickType_t) 10);
-		vTaskDelay(3000 / portTICK_RATE_MS);
+		vTaskDelay(3000 / portTICK_PERIOD_MS);
     	event0 = ShortPress_Down;
 		xQueueSend(xButtonsEventQueue, (void *) &event0, (TickType_t) 10);
-		vTaskDelay(8000 / portTICK_RATE_MS);
+		vTaskDelay(8000 / portTICK_PERIOD_MS);
     }*/
 	uint32_t counterUp = 0, counterDown = 0;
 	uint8_t stageCounterUp = 0, stageCounterDown = 0;
@@ -127,7 +127,7 @@ void buttons_task(void* arg)
 
     	ButtonsStateOld = ButtonsState;
 
-    	vTaskDelay(100 / portTICK_RATE_MS);
+    	vTaskDelay(100 / portTICK_PERIOD_MS);
     }
 }
 

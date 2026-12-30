@@ -43,7 +43,7 @@ void message_show(uint16_t width, uint8_t ItemFont, char *pTitle, char *pMessage
 	dispcolor_DrawRectangleFilled(startX + 2, startY + yPos + 2, endX - 2, startY + yPos + 5, lineColor);
 
 	dispcolor_Update();
-	vTaskDelay(delay_ms / portTICK_RATE_MS);
+	vTaskDelay(delay_ms / portTICK_PERIOD_MS);
 }
 //==============================================================================
 

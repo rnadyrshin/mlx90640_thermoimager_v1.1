@@ -14,8 +14,8 @@ eButtonFunc FuncUp = Markers_OnOff;//Scale_Next;//Brightness_Plus;// Save_BMP16;
 eButtonFunc FuncDown = Scale_Prev;//Brightness_Minus;//Save_CSV;
 
 uint8_t AutoScaleMode = 1;					// Режим автоподстройки шкалы
-int32_t LcdBrightness = 100;
-int32_t LcdBrightnessOld = 100;
+int LcdBrightness = 100;
+int LcdBrightnessOld = 100;
 eColorScale ColorScale = Iron;
 eScaleMode ScaleMode = LineInterpol;
 uint8_t TempMarkers = 1;

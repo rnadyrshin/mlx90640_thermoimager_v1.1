@@ -48,7 +48,7 @@
 void MLX90640_I2CInit()
 {
     int i2c_master_port = I2C_NUM_1;
-    i2c_config_t conf;
+    i2c_config_t conf = {0};
     conf.mode = I2C_MODE_MASTER;
     conf.sda_io_num = PIN_SDA;
     conf.sda_pullup_en = GPIO_PULLUP_ENABLE;
@@ -82,7 +82,7 @@ int MLX90640_I2CReadBytes(uint8_t slaveAddr, uint16_t startAddress, uint16_t nBy
     i2c_master_read_byte(cmd, data + nBytesRead - 1, NACK_VAL);
     i2c_master_stop(cmd);
 
-    int ret = i2c_master_cmd_begin(I2C_NUM, cmd, 1000 / portTICK_RATE_MS);
+    int ret = i2c_master_cmd_begin(I2C_NUM, cmd, 1000 / portTICK_PERIOD_MS);
     i2c_cmd_link_delete(cmd);
 
     return ret;
@@ -132,7 +132,7 @@ int MLX90640_I2CWrite(uint8_t slaveAddr, uint16_t writeAddress, uint16_t data)
     i2c_master_write_byte(cmd, data & 0xFF, ACK_CHECK_EN);
     i2c_master_stop(cmd);
 
-    esp_err_t ret = i2c_master_cmd_begin(I2C_NUM, cmd, 1000 / portTICK_RATE_MS);
+    esp_err_t ret = i2c_master_cmd_begin(I2C_NUM, cmd, 1000 / portTICK_PERIOD_MS);
     i2c_cmd_link_delete(cmd);
 
     // ��������� ������ �������
